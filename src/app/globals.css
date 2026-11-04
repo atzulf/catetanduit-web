@@ -1,26 +1,193 @@
 @import "tailwindcss";
 
-:root {
-  --background: #ffffff;
-  --foreground: #171717;
+:root,
+html.dark {
+  --bg: #09090b;
+  --surface: #121215;
+  --surface-raised: #18181b;
+  --border: #27272a;
+  --border-strong: #3f3f46;
+  --text: #fafafa;
+  --text-muted: #a1a1aa;
+  --income: #10b981;
+  --expense: #f43f5e;
+  --warning: #f59e0b;
+  --brand: #38bdf8;
 }
 
-@theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
+html.light {
+  --bg: #f8fafc;
+  --surface: #ffffff;
+  --surface-raised: #f1f5f9;
+  --border: #cbd5e1;
+  --border-strong: #94a3b8;
+  --text: #09090b;
+  --text-muted: #475569;
+  --income: #047857;
+  --expense: #be123c;
+  --warning: #b45309;
+  --brand: #0284c7;
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
-  }
+html {
+  background-color: var(--bg);
+  color: var(--text);
+  scroll-padding-top: 5rem;
 }
 
 body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+  background-color: var(--bg);
+  color: var(--text);
+  font-family: var(--font-sans), -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  overflow-x: hidden;
+}
+
+h1,
+h2,
+h3 {
+  text-wrap: balance;
+}
+
+/* R-39 & UI/UX Pro Max: Base interactive cursor affordances and 0ms tap-delay */
+a[href],
+button:not(:disabled),
+summary,
+select:not(:disabled),
+label[for],
+input[type="checkbox"]:not(:disabled),
+input[type="radio"]:not(:disabled),
+input[type="range"]:not(:disabled),
+[role="button"]:not([aria-disabled="true"]),
+[role="tab"]:not([aria-disabled="true"]),
+[role="switch"]:not([aria-disabled="true"]) {
+  cursor: pointer;
+  touch-action: manipulation;
+}
+
+button:disabled,
+select:disabled,
+input:disabled,
+[aria-disabled="true"] {
+  cursor: not-allowed;
+}
+
+/* Code & tabular financial numbers (R-06) */
+code,
+pre,
+.font-mono {
+  font-family: var(--font-mono), ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+  font-variant-numeric: tabular-nums;
+}
+
+/* Ledger surfaces that adapt cleanly between Dark Ledger & Light Paper */
+.ledger-surface {
+  background-color: var(--surface);
+  border-color: var(--border);
+  color: var(--text);
+}
+
+.ledger-subpanel {
+  background-color: var(--surface-raised);
+  border-color: var(--border);
+  color: var(--text);
+}
+
+.ledger-muted {
+  color: var(--text-muted);
+}
+
+/* R-39: Stop non-essential CSS animations & transitions when prefers-reduced-motion is active */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+/* Light mode structural overrides so every utility class maintains WCAG AA >= 4.5:1 contrast (R-25, R-34) */
+html.light .bg-\[\#09090B\],
+html.light .bg-zinc-950,
+html.light .bg-zinc-950\/40,
+html.light .bg-zinc-950\/50,
+html.light .bg-zinc-950\/60,
+html.light .bg-zinc-950\/70,
+html.light .bg-zinc-950\/80,
+html.light .bg-zinc-950\/90,
+html.light .bg-zinc-950\/95 {
+  background-color: #f8fafc !important;
+  color: #09090b !important;
+}
+
+html.light .bg-\[\#121215\],
+html.light .bg-zinc-900,
+html.light .bg-zinc-900\/30,
+html.light .bg-zinc-900\/40,
+html.light .bg-zinc-900\/50,
+html.light .bg-zinc-900\/60,
+html.light .bg-zinc-900\/70,
+html.light .bg-zinc-900\/80,
+html.light .bg-zinc-900\/90,
+html.light .bg-zinc-900\/95 {
+  background-color: #ffffff !important;
+  color: #09090b !important;
+}
+
+html.light .bg-zinc-800,
+html.light .bg-zinc-800\/40,
+html.light .bg-zinc-800\/50,
+html.light .bg-zinc-800\/80 {
+  background-color: #e2e8f0 !important;
+  color: #09090b !important;
+}
+
+html.light .text-\[\#FAFAFA\],
+html.light .text-white,
+html.light .text-zinc-100,
+html.light .text-zinc-200 {
+  color: #09090b !important;
+}
+
+html.light .text-zinc-300,
+html.light .text-zinc-400 {
+  color: #334155 !important;
+}
+
+html.light .text-zinc-500,
+html.light .text-zinc-600 {
+  color: #475569 !important;
+}
+
+html.light .text-\[\#38BDF8\] {
+  color: #0369a1 !important;
+}
+
+html.light .text-\[\#10B981\],
+html.light .text-emerald-400 {
+  color: #047857 !important;
+}
+
+html.light .text-\[\#F59E0B\] {
+  color: #b45309 !important;
+}
+
+html.light .text-\[\#F43F5E\] {
+  color: #be123c !important;
+}
+
+html.light .border-zinc-900,
+html.light .border-zinc-800,
+html.light .border-zinc-800\/80,
+html.light .border-zinc-800\/90,
+html.light .border-zinc-700,
+html.light .border-zinc-700\/80 {
+  border-color: #cbd5e1 !important;
+}
+
+html.light .divide-zinc-800 > :not([hidden]) ~ :not([hidden]),
+html.light .divide-zinc-800\/80 > :not([hidden]) ~ :not([hidden]) {
+  border-color: #cbd5e1 !important;
 }
