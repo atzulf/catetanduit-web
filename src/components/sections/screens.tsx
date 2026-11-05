@@ -110,7 +110,7 @@ export function ScreensSection() {
     const target = screenStoryRefs.current[index];
     if (target && window.innerWidth >= 1024) {
       isJumpingRef.current = true;
-      const topOffset = target.getBoundingClientRect().top + window.scrollY - 100;
+      const topOffset = target.getBoundingClientRect().top + window.scrollY - 140;
       window.scrollTo({
         top: topOffset,
         behavior: "smooth",
@@ -276,23 +276,26 @@ export function ScreensSection() {
 
         {/* Main Hardware Inspection Grid */}
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-12 items-start">
-          {/* Left Column: Sticky Structural Hardware Frame on Desktop */}
-          <div className="lg:col-span-5 flex flex-col items-center lg:sticky lg:top-28 lg:self-start">
+          {/* Left Column: Sticky Structural Hardware Frame on Desktop (Dead-Center in Visible Viewport) */}
+          <div className="lg:col-span-5 screens-phone-column">
             <div
               ref={phoneFrameRef}
               onTouchStart={handleTouchStart}
               onTouchEnd={handleTouchEnd}
-              className="relative z-10 w-[272px] sm:w-[296px] rounded-[36px] bg-zinc-900 p-2.5 border-2 border-zinc-700 select-none shadow-2xl"
+              className="phone-chassis relative z-10 w-[200px] sm:w-[215px] lg:w-[225px] max-h-[calc(100dvh-10rem)] rounded-[28px] bg-zinc-900 p-2 border-2 border-zinc-700 select-none shadow-2xl mx-auto shrink-0"
             >
               {/* Inner Screen Viewport matching exact 1080x2412 screenshot ratio */}
-              <div className="relative w-full aspect-[1080/2412] rounded-[28px] bg-zinc-950 overflow-hidden border border-zinc-800">
+              <div
+                style={{ aspectRatio: "1080 / 2412" }}
+                className="relative w-full rounded-[20px] bg-zinc-950 overflow-hidden border border-zinc-800"
+              >
                 <Image
                   src={currentScreen.imageSrc}
                   alt={`${currentScreen.title} - ${currentScreen.subtitle}`}
                   fill
-                  sizes="(max-width: 640px) 272px, 296px"
+                  sizes="(max-width: 640px) 200px, 225px"
                   priority={activeScreenIndex === 0}
-                  className="object-cover select-none pointer-events-none transition-opacity duration-200"
+                  className="object-contain object-center select-none pointer-events-none transition-opacity duration-200"
                 />
 
                 {/* Hotspot Beacons */}
@@ -306,13 +309,13 @@ export function ScreensSection() {
                         onClick={() => setActiveHotspot(spot)}
                         style={{ top: spot.top, left: spot.left }}
                         aria-label={`Titik anotasi ${idx + 1}: ${spot.title}`}
-                        className="absolute -translate-x-1/2 -translate-y-1/2 z-30 min-w-11 min-h-11 flex items-center justify-center cursor-pointer group focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#38BDF8] rounded-lg"
+                        className="absolute -translate-x-1/2 -translate-y-1/2 z-30 min-w-10 min-h-10 flex items-center justify-center cursor-pointer group focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#38BDF8] rounded-lg"
                       >
                         <span
                           className={cn(
-                            "relative w-7 h-7 rounded-md font-mono text-xs font-bold flex items-center justify-center transition-transform duration-150",
+                            "w-6 h-6 rounded-md font-mono text-[11px] font-bold flex items-center justify-center transition-colors duration-150 shadow-sm",
                             isSelected
-                              ? "bg-[#38BDF8] text-zinc-950 ring-2 ring-white scale-110"
+                              ? "bg-[#38BDF8] text-zinc-950 ring-2 ring-white font-extrabold"
                               : "bg-zinc-950/95 text-white border border-[#38BDF8] group-hover:bg-[#38BDF8] group-hover:text-zinc-950"
                           )}
                         >
@@ -323,12 +326,6 @@ export function ScreensSection() {
                   })}
               </div>
             </div>
-
-            <p className="text-[11px] font-mono text-zinc-400 mt-4 text-center">
-              {locale === "id"
-                ? "Layar 0" + (activeScreenIndex + 1) + ": " + currentScreen.title
-                : "Screen 0" + (activeScreenIndex + 1) + ": " + currentScreen.title}
-            </p>
           </div>
 
           {/* Right Column: All 5 Screen Stories Sequentially Scrollable on Desktop */}
@@ -402,27 +399,27 @@ export function ScreensSection() {
                               setShowHotspots(true);
                             }}
                             className={cn(
-                              "w-full text-left p-4 transition-colors cursor-pointer block focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-[#38BDF8]",
+                              "w-full text-left p-4 sm:p-5 transition-all duration-200 cursor-pointer block focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-[#38BDF8] border-l-4",
                               isHotspotActive
-                                ? "bg-zinc-900/90"
-                                : "hover:bg-zinc-900/40"
+                                ? "bg-[#38BDF8]/10 border-l-[#38BDF8] shadow-inner"
+                                : "border-l-transparent hover:bg-zinc-900/50 hover:border-l-zinc-700"
                             )}
                           >
-                            <div className="flex items-center justify-between gap-3 mb-1.5">
-                              <div className="flex items-center gap-2">
+                            <div className="flex items-center justify-between gap-3 mb-2">
+                              <div className="flex items-center gap-2.5">
                                 <span
                                   className={cn(
-                                    "w-5 h-5 rounded font-mono text-xs font-bold inline-flex items-center justify-center shrink-0 transition-colors",
+                                    "w-6 h-6 rounded-md font-mono text-xs font-extrabold inline-flex items-center justify-center shrink-0 transition-transform duration-150",
                                     isHotspotActive
-                                      ? "bg-[#38BDF8] text-zinc-950"
-                                      : "bg-zinc-800 text-zinc-300"
+                                      ? "bg-[#38BDF8] text-zinc-950 ring-2 ring-[#38BDF8]/40 scale-110 shadow-sm"
+                                      : "bg-zinc-800 text-zinc-300 border border-zinc-700"
                                   )}
                                 >
                                   {spotIdx + 1}
                                 </span>
                                 <h4
                                   className={cn(
-                                    "text-sm font-bold transition-colors",
+                                    "text-sm sm:text-base font-bold transition-colors",
                                     isHotspotActive ? "text-white" : "text-zinc-200"
                                   )}
                                 >
@@ -438,17 +435,29 @@ export function ScreensSection() {
                                   {spot.tag}
                                 </Badge>
                                 {isHotspotActive && (
-                                  <CheckCircle2
-                                    className="w-3.5 h-3.5 text-[#38BDF8]"
-                                    aria-hidden="true"
-                                  />
+                                  <span className="inline-flex items-center gap-1 text-[11px] font-mono text-[#38BDF8] font-semibold">
+                                    <CheckCircle2
+                                      className="w-3.5 h-3.5"
+                                      aria-hidden="true"
+                                    />
+                                    <span className="hidden sm:inline">
+                                      {locale === "id" ? "Terpilih" : "Active"}
+                                    </span>
+                                  </span>
                                 )}
                               </div>
                             </div>
 
-                            <p className="text-xs text-zinc-300 leading-relaxed pl-7">
+                            <div
+                              className={cn(
+                                "rounded-lg p-3 text-xs sm:text-sm leading-relaxed transition-colors ml-0 sm:ml-8 border",
+                                isHotspotActive
+                                  ? "bg-zinc-950/90 border-[#38BDF8]/30 text-white font-medium shadow-sm"
+                                  : "bg-zinc-950/40 border-transparent text-zinc-400"
+                              )}
+                            >
                               {spot.explanation}
-                            </p>
+                            </div>
                           </button>
                         );
                       })}

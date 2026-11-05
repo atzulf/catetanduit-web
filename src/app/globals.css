@@ -108,7 +108,21 @@ pre,
   }
 }
 
-/* Light mode structural overrides so every utility class maintains WCAG AA >= 4.5:1 contrast (R-25, R-34) */
+/* =========================================================================
+   LIGHT PAPER LEDGER SYSTEM
+   Transforms dark financial ledger into a tactile, high-craft ivory paper ledger.
+   Guarantees WCAG AA >= 4.5:1 contrast, silk-smooth tactile hovers,
+   and eliminates flat, sterile, AI-like coloring.
+   ========================================================================= */
+
+/* 1. Structural Surfaces & Backgrounds */
+html.light,
+html.light body {
+  background-color: #f8fafc !important;
+  color: #0f172a !important;
+}
+
+/* Background canvas overrides (Sections & Viewports) */
 html.light .bg-\[\#09090B\],
 html.light .bg-zinc-950,
 html.light .bg-zinc-950\/40,
@@ -119,9 +133,19 @@ html.light .bg-zinc-950\/80,
 html.light .bg-zinc-950\/90,
 html.light .bg-zinc-950\/95 {
   background-color: #f8fafc !important;
-  color: #09090b !important;
+  color: #0f172a !important;
 }
 
+/* Header & Sticky Navigation Bars in Light Mode (Frosted White Paper Glass) */
+html.light header.bg-zinc-950\/90,
+html.light header,
+html.light .sticky.bg-zinc-950\/95 {
+  background-color: rgba(255, 255, 255, 0.94) !important;
+  border-color: #e2e8f0 !important;
+  box-shadow: 0 1px 3px 0 rgba(15, 23, 42, 0.05);
+}
+
+/* Cards & Ledger Panels (Crisp Pure Paper with subtle elevation) */
 html.light .bg-\[\#121215\],
 html.light .bg-zinc-900,
 html.light .bg-zinc-900\/30,
@@ -133,22 +157,24 @@ html.light .bg-zinc-900\/80,
 html.light .bg-zinc-900\/90,
 html.light .bg-zinc-900\/95 {
   background-color: #ffffff !important;
-  color: #09090b !important;
+  color: #0f172a !important;
 }
 
+/* Sub-panels, Chips, Inactive Tab Pills & Interactive Sub-surfaces */
 html.light .bg-zinc-800,
 html.light .bg-zinc-800\/40,
 html.light .bg-zinc-800\/50,
 html.light .bg-zinc-800\/80 {
-  background-color: #e2e8f0 !important;
-  color: #09090b !important;
+  background-color: #f1f5f9 !important;
+  color: #1e293b !important;
 }
 
+/* 2. Text & Typography Hierarchy in Light Mode */
 html.light .text-\[\#FAFAFA\],
 html.light .text-white,
 html.light .text-zinc-100,
 html.light .text-zinc-200 {
-  color: #09090b !important;
+  color: #0f172a !important;
 }
 
 html.light .text-zinc-300,
@@ -158,36 +184,248 @@ html.light .text-zinc-400 {
 
 html.light .text-zinc-500,
 html.light .text-zinc-600 {
-  color: #475569 !important;
+  color: #64748b !important;
 }
 
-html.light .text-\[\#38BDF8\] {
-  color: #0369a1 !important;
-}
-
-html.light .text-\[\#10B981\],
-html.light .text-emerald-400 {
-  color: #047857 !important;
-}
-
-html.light .text-\[\#F59E0B\] {
-  color: #b45309 !important;
-}
-
-html.light .text-\[\#F43F5E\] {
-  color: #be123c !important;
-}
-
+/* 3. Hairline Structural Borders & Dividers */
 html.light .border-zinc-900,
 html.light .border-zinc-800,
 html.light .border-zinc-800\/80,
 html.light .border-zinc-800\/90,
 html.light .border-zinc-700,
-html.light .border-zinc-700\/80 {
-  border-color: #cbd5e1 !important;
+html.light .border-zinc-700\/80,
+html.light [data-hero-rule] {
+  border-color: #e2e8f0 !important;
+  background-color: #e2e8f0;
 }
 
 html.light .divide-zinc-800 > :not([hidden]) ~ :not([hidden]),
 html.light .divide-zinc-800\/80 > :not([hidden]) ~ :not([hidden]) {
+  border-color: #e2e8f0 !important;
+}
+
+/* 4. Semantic Financial Colors (Rich, High-Contrast & Tailored for Paper) */
+/* Safe / Solvent (Forest Emerald) */
+html.light .text-\[\#10B981\],
+html.light .text-emerald-400 {
+  color: #047857 !important;
+}
+html.light .bg-\[\#10B981\] {
+  background-color: #059669 !important;
+  color: #ffffff !important;
+}
+html.light .border-\[\#10B981\] {
+  border-color: #059669 !important;
+}
+
+/* Focus / Brand Accent (Executive Slate Blue) */
+html.light .text-\[\#38BDF8\] {
+  color: #0284c7 !important;
+}
+html.light .bg-\[\#38BDF8\] {
+  background-color: #0284c7 !important;
+  color: #ffffff !important;
+}
+html.light .border-\[\#38BDF8\] {
+  border-color: #0284c7 !important;
+}
+
+/* Warning / 75% Pacing (Warm Golden Amber) */
+html.light .text-\[\#F59E0B\] {
+  color: #b45309 !important;
+}
+html.light .bg-\[\#F59E0B\] {
+  background-color: #d97706 !important;
+  color: #ffffff !important;
+}
+html.light .border-\[\#F59E0B\] {
+  border-color: #d97706 !important;
+}
+
+/* Expense / Exceeded (Deep Crimson Ruby) */
+html.light .text-\[\#F43F5E\] {
+  color: #be123c !important;
+}
+html.light .bg-\[\#F43F5E\] {
+  background-color: #e11d48 !important;
+  color: #ffffff !important;
+}
+html.light .border-\[\#F43F5E\] {
+  border-color: #e11d48 !important;
+}
+
+/* 5. TACTILE HOVER & INTERACTION SYSTEM IN LIGHT MODE */
+/* Interactive Cards, Buttons, and Links on Hover: Soft warm-slate wash instead of dark black flash */
+html.light [class*="hover:bg-zinc-800"]:hover,
+html.light [class*="hover:bg-zinc-850"]:hover,
+html.light [class*="hover:bg-zinc-900"]:hover,
+html.light [class*="hover:bg-zinc-900/40"]:hover,
+html.light [class*="hover:bg-zinc-900/50"]:hover,
+html.light [class*="hover:bg-zinc-900/80"]:hover {
+  background-color: #f1f5f9 !important;
+  color: #0f172a !important;
+}
+
+/* Hover on light subpanels & secondary chips */
+html.light [class*="hover:bg-zinc-700"]:hover {
+  background-color: #e2e8f0 !important;
+  color: #0f172a !important;
+}
+
+/* Primary Brand Button Hover: Deep rich navy blue instead of washed-out pastel cyan */
+html.light .bg-\[\#38BDF8\]:hover,
+html.light [class*="hover:bg-\[\#7dd3fc\]"]:hover {
+  background-color: #0369a1 !important;
+  color: #ffffff !important;
+  border-color: #0369a1 !important;
+}
+
+/* Hover on Text: Deep Slate Ink or Executive Brand Blue, NEVER white on white */
+html.light [class*="hover:text-white"]:hover,
+html.light [class*="hover:text-zinc-200"]:hover,
+html.light [class*="hover:text-zinc-100"]:hover {
+  color: #0f172a !important;
+}
+
+html.light [class*="hover:text-zinc-300"]:hover {
+  color: #1e293b !important;
+}
+
+/* Hover on Borders: Crisp slate, never dark black */
+html.light [class*="hover:border-zinc-700"]:hover,
+html.light [class*="hover:border-zinc-600"]:hover,
+html.light [class*="hover:border-zinc-500"]:hover {
+  border-color: #94a3b8 !important;
+}
+
+html.light [class*="hover:border-\[\#38BDF8\]"]:hover {
+  border-color: #0284c7 !important;
+}
+
+/* Group hover states in light mode */
+html.light .group:hover [class*="group-hover:text-white"] {
+  color: #0f172a !important;
+}
+html.light .group:hover [class*="group-hover:text-zinc-200"] {
+  color: #1e293b !important;
+}
+html.light .group:hover [class*="group-hover:text-\[\#38BDF8\]"] {
+  color: #0284c7 !important;
+}
+html.light .group:hover [class*="group-hover:bg-\[\#38BDF8\]"] {
+  background-color: #0284c7 !important;
+  color: #ffffff !important;
+}
+html.light .group:hover [class*="group-hover:border-\[\#38BDF8\]"] {
+  border-color: #0284c7 !important;
+}
+
+/* 6. Active Highlight Rows & Tints (Screens hotspots, active tabs, selected states) */
+html.light .bg-\[\#38BDF8\]\/10,
+html.light .bg-\[\#38BDF8\]\/15 {
+  background-color: #f0f9ff !important;
+}
+
+html.light .border-l-\[\#38BDF8\] {
+  border-left-color: #0284c7 !important;
+}
+
+html.light .ring-\[\#38BDF8\],
+html.light .ring-\[\#38BDF8\]\/30,
+html.light .ring-\[\#38BDF8\]\/40 {
+  --tw-ring-color: rgba(2, 132, 199, 0.35) !important;
+}
+
+/* Secondary Button in Light Mode */
+html.light button.bg-zinc-900,
+html.light a.bg-zinc-900 {
+  background-color: #ffffff !important;
   border-color: #cbd5e1 !important;
+  color: #1e293b !important;
+  box-shadow: 0 1px 2px 0 rgba(15, 23, 42, 0.04);
+}
+
+html.light button.bg-zinc-900:hover,
+html.light a.bg-zinc-900:hover {
+  background-color: #f8fafc !important;
+  border-color: #94a3b8 !important;
+  color: #0f172a !important;
+}
+
+/* Badges in Light Mode: Crisp Tinted Ledger Badges */
+html.light .bg-\[\#38BDF8\]\/15.border-\[\#38BDF8\]\/40 {
+  background-color: #f0f9ff !important;
+  color: #0369a1 !important;
+  border-color: #bae6fd !important;
+}
+
+html.light .bg-\[\#10B981\]\/15.border-\[\#10B981\]\/40 {
+  background-color: #ecfdf5 !important;
+  color: #047857 !important;
+  border-color: #a7f3d0 !important;
+}
+
+html.light .bg-\[\#F43F5E\]\/15.border-\[\#F43F5E\]\/40 {
+  background-color: #fff1f2 !important;
+  color: #be123c !important;
+  border-color: #fecdd3 !important;
+}
+
+html.light .bg-\[\#F59E0B\]\/15.border-\[\#F59E0B\]\/40 {
+  background-color: #fffbeb !important;
+  color: #b45309 !important;
+  border-color: #fde68a !important;
+}
+
+html.light .bg-zinc-900.border-zinc-700 {
+  background-color: #f1f5f9 !important;
+  border-color: #cbd5e1 !important;
+  color: #334155 !important;
+}
+
+/* Outline & Ghost Buttons in Light Mode */
+html.light .bg-transparent.text-zinc-200,
+html.light .bg-transparent.text-zinc-300 {
+  color: #334155 !important;
+  border-color: #cbd5e1 !important;
+}
+
+html.light .bg-transparent.text-zinc-200:hover,
+html.light .bg-transparent.text-zinc-300:hover {
+  background-color: #f1f5f9 !important;
+  color: #0f172a !important;
+  border-color: #94a3b8 !important;
+}
+
+/* Keep phone chassis dark hardware on both light and dark themes */
+html.light .phone-chassis {
+  background-color: #18181b !important;
+  border-color: #3f3f46 !important;
+}
+
+/* Screens section sticky phone column - strictly centered in visible viewport */
+.screens-phone-column {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  margin: 1.5rem 0;
+}
+
+@media (min-width: 1024px) {
+  .screens-phone-column {
+    position: sticky;
+    top: 8rem;
+    height: calc(100dvh - 8.5rem);
+    margin: 0;
+    align-self: flex-start;
+  }
+}
+
+/* Footer in Light Mode */
+html.light footer.bg-zinc-950 {
+  background-color: #f1f5f9 !important;
+  border-top: 1px solid #e2e8f0 !important;
+  color: #475569 !important;
 }

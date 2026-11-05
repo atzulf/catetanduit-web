@@ -126,7 +126,7 @@ export default function HeroCanvas() {
             <Canvas
               frameloop={isVisible && !isMotionPaused ? "always" : "demand"}
               dpr={[1, 2]}
-              camera={{ position: [0, 0, 8.0], fov: 35 }}
+              camera={{ position: [0, 0, 8.5], fov: 33 }}
               gl={{
                 antialias: true,
                 powerPreference: "high-performance",
