@@ -3,13 +3,37 @@
 import React, { Suspense, useEffect, useRef, useState, useSyncExternalStore } from "react";
 import Image from "next/image";
 import { Canvas } from "@react-three/fiber";
-import { ContactShadows, Environment, Lightformer } from "@react-three/drei";
+import { ContactShadows, Environment, Lightformer, PresentationControls } from "@react-three/drei";
 import * as THREE from "three";
-import { Pause, Play } from "lucide-react";
+import { Pause, Play, Rotate3d } from "lucide-react";
 import { PhoneModel } from "./phone-model";
 import { Particles } from "./particles";
 import { useReducedMotion } from "@/hooks/use-reduced-motion";
 import { useLanguage } from "@/components/providers/language-provider";
+
+// Silence upstream THREE.Clock deprecation warning emitted by @react-three/fiber
+// until R3F updates its internal store to use THREE.Timer.
+if (typeof window !== "undefined") {
+  const threeWithConsole = THREE as unknown as {
+    setConsoleFunction?: (
+      fn: (type: string, message: unknown, ...params: unknown[]) => void
+    ) => void;
+  };
+  if (typeof threeWithConsole.setConsoleFunction === "function") {
+    threeWithConsole.setConsoleFunction((type, message, ...params) => {
+      if (
+        type === "warn" &&
+        typeof message === "string" &&
+        message.includes("Clock: This module has been deprecated")
+      ) {
+        return;
+      }
+      if (type === "warn") console.warn(message, ...params);
+      else if (type === "error") console.error(message, ...params);
+      else console.log(message, ...params);
+    });
+  }
+}
 
 const PREVIEW_SCREENS = [
   { id: 0, labelId: "01 Beranda", labelEn: "01 Home", src: "/a.jpg" },
@@ -86,54 +110,15 @@ export default function HeroCanvas() {
   return (
     <div
       ref={containerRef}
-      className="relative w-full h-[460px] sm:h-[520px] lg:h-[560px] select-none rounded-lg border border-zinc-800 bg-zinc-900/60 overflow-hidden flex flex-col justify-between"
+      className="relative w-full flex flex-col items-center select-none"
       aria-label={
         locale === "id"
           ? "Pratinjau Perangkat Keras 3D Interaktif Catetan Duit"
           : "Interactive 3D Hardware Preview of Catetan Duit"
       }
     >
-      {/* Top Bar: Clear User-Facing Title + Pause Control (R-39 >=44px tap target) */}
-      <div className="relative z-10 flex items-center justify-between gap-2 p-3 border-b border-zinc-800/80 bg-zinc-950/90">
-        <div className="text-xs font-mono text-zinc-300 flex items-center gap-2">
-          <span className="w-2 h-2 rounded-xs bg-[#10B981]" aria-hidden="true" />
-          <span>
-            {locale === "id"
-              ? "INSPEKSI PERANGKAT 3D"
-              : "3D DEVICE INSPECTION"}
-          </span>
-        </div>
-        <button
-          type="button"
-          onClick={() => setUserPaused((prev) => !prev)}
-          aria-pressed={isMotionPaused}
-          aria-label={
-            isMotionPaused
-              ? locale === "id"
-                ? "Lanjutkan animasi 3D"
-                : "Resume 3D motion"
-              : locale === "id"
-              ? "Jeda animasi 3D"
-              : "Pause 3D motion"
-          }
-          className="inline-flex items-center gap-1.5 min-h-11 px-3 rounded-lg bg-zinc-900 border border-zinc-800 text-xs font-mono text-zinc-200 hover:border-[#38BDF8] hover:text-white transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#38BDF8]"
-        >
-          {isMotionPaused ? (
-            <>
-              <Play className="w-3.5 h-3.5 text-[#10B981]" aria-hidden="true" />
-              <span>{locale === "id" ? "Putar Gerak" : "Play Motion"}</span>
-            </>
-          ) : (
-            <>
-              <Pause className="w-3.5 h-3.5 text-[#38BDF8]" aria-hidden="true" />
-              <span>{locale === "id" ? "Jeda Gerak" : "Pause Motion"}</span>
-            </>
-          )}
-        </button>
-      </div>
-
-      {/* 3D WebGL Stage — kept mounted with demand frameloop when offscreen (#21, #22, #23) */}
-      <div className="relative flex-1 w-full min-h-0">
+      {/* 3D WebGL Stage — Clean & Open, Nothing Obstructing the Phone */}
+      <div className="relative w-full h-[450px] sm:h-[480px] lg:h-[500px] cursor-grab active:cursor-grabbing">
         {!hasWebGL ? (
           <WebGLFallback activeScreen={activeScreen} />
         ) : (
@@ -141,7 +126,7 @@ export default function HeroCanvas() {
             <Canvas
               frameloop={isVisible && !isMotionPaused ? "always" : "demand"}
               dpr={[1, 2]}
-              camera={{ position: [0, 0, 6.6], fov: 40 }}
+              camera={{ position: [0, 0, 8.0], fov: 35 }}
               gl={{
                 antialias: true,
                 powerPreference: "high-performance",
@@ -151,17 +136,17 @@ export default function HeroCanvas() {
               }}
               className="w-full h-full"
             >
-              <ambientLight intensity={0.4} />
+              <ambientLight intensity={0.45} />
               <directionalLight position={[4, 6, 5]} intensity={1.2} />
               <pointLight position={[-4, -2, 3]} intensity={0.6} color="#38BDF8" />
               <pointLight position={[4, 2, 2]} intensity={0.6} color="#10B981" />
 
-              {/* Procedural offline studio reflections so metallic titanium bevels shine (#21) */}
+              {/* Procedural offline studio reflections */}
               <Environment resolution={128}>
                 <group rotation={[-Math.PI / 4, -0.3, 0]}>
                   <Lightformer
                     form="rect"
-                    intensity={2.8}
+                    intensity={2.6}
                     position={[0, 4, -3]}
                     scale={[8, 2, 1]}
                     color="#ffffff"
@@ -183,16 +168,28 @@ export default function HeroCanvas() {
                 </group>
               </Environment>
 
-              <PhoneModel
-                reducedMotion={isMotionPaused}
-                activeScreen={activeScreen}
-              />
-              <Particles paused={isMotionPaused} activeScreen={activeScreen} />
+              <PresentationControls
+                global={false}
+                cursor={true}
+                snap={0.25}
+                speed={1.6}
+                zoom={1}
+                rotation={[0, 0, 0]}
+                polar={[-Math.PI / 4.5, Math.PI / 4.5]}
+                azimuth={[-Math.PI / 3, Math.PI / 3]}
+                damping={0.18}
+              >
+                <PhoneModel
+                  reducedMotion={isMotionPaused}
+                  activeScreen={activeScreen}
+                />
+                <Particles paused={isMotionPaused} activeScreen={activeScreen} />
+              </PresentationControls>
 
               <ContactShadows
-                position={[0, -2.45, 0]}
-                opacity={0.55}
-                scale={7}
+                position={[0, -2.55, 0]}
+                opacity={0.4}
+                scale={7.5}
                 blur={2.2}
                 far={4}
               />
@@ -201,8 +198,8 @@ export default function HeroCanvas() {
         )}
       </div>
 
-      {/* Interactive Screen Texture Switcher Bar (All buttons >=44px tap target, R-03) */}
-      <div className="relative z-10 p-2 border-t border-zinc-800/80 bg-zinc-950/95">
+      {/* Screen Switcher Bar (Placed Cleanly Below the 3D Stage) */}
+      <div className="w-full mt-2 space-y-2">
         <div
           role="tablist"
           aria-label={
@@ -210,7 +207,7 @@ export default function HeroCanvas() {
               ? "Pilih Layar pada Perangkat 3D"
               : "Select Screen on 3D Device"
           }
-          className="grid grid-cols-5 gap-2"
+          className="grid grid-cols-5 gap-1.5 p-1 rounded-lg bg-zinc-900/90 border border-zinc-800"
         >
           {PREVIEW_SCREENS.map((scr) => {
             const isActive = activeScreen === scr.id;
@@ -221,16 +218,34 @@ export default function HeroCanvas() {
                 role="tab"
                 aria-selected={isActive}
                 onClick={() => setSelectedScreen(scr.id)}
-                className={`min-h-11 px-1.5 rounded text-[11px] font-mono transition-colors cursor-pointer truncate focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#38BDF8] ${
+                className={`min-h-11 px-2 py-1.5 rounded-md text-[11px] font-mono transition-colors cursor-pointer truncate text-center focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#38BDF8] ${
                   isActive
                     ? "bg-[#38BDF8] text-zinc-950 font-bold"
-                    : "bg-zinc-900 text-zinc-300 hover:text-white border border-zinc-800"
+                    : "text-zinc-400 hover:text-white hover:bg-zinc-800/80"
                 }`}
               >
                 {locale === "id" ? scr.labelId : scr.labelEn}
               </button>
             );
           })}
+        </div>
+
+        {/* Small Interaction Hint & Pause Control */}
+        <div className="flex items-center justify-between px-1 text-[11px] font-mono text-zinc-500">
+          <span className="flex items-center gap-1.5">
+            <Rotate3d className="w-3.5 h-3.5 text-[#38BDF8]" aria-hidden="true" />
+            <span>{locale === "id" ? "Bisa diputar (klik & geser)" : "Interactive 3D (drag to rotate)"}</span>
+          </span>
+          <button
+            type="button"
+            onClick={() => setUserPaused((prev) => !prev)}
+            aria-pressed={isMotionPaused}
+            className="hover:text-zinc-300 transition-colors cursor-pointer py-1"
+          >
+            {isMotionPaused
+              ? locale === "id" ? "[Lanjutkan Gerak]" : "[Play Motion]"
+              : locale === "id" ? "[Jeda Gerak]" : "[Pause Motion]"}
+          </button>
         </div>
       </div>
     </div>

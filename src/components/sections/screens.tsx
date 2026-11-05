@@ -3,8 +3,8 @@
 import React, { useRef, useState } from "react";
 import Image from "next/image";
 import { useGSAP } from "@gsap/react";
-import { gsap } from "@/lib/gsap";
-import { APP_SCREENS, type Hotspot } from "@/content/screens";
+import { gsap, ScrollTrigger } from "@/lib/gsap";
+import { APP_SCREENS_BY_LOCALE, type Hotspot } from "@/content/screens";
 import { COPY_BY_LOCALE } from "@/content/copy";
 import { useLanguage } from "@/components/providers/language-provider";
 import { useReducedMotion } from "@/hooks/use-reduced-motion";
@@ -22,6 +22,7 @@ import {
   PlusCircle,
   FilePlus2,
   CheckCircle2,
+  ArrowDown,
 } from "lucide-react";
 
 const SCREEN_ICONS = [Home, Calendar, Wallet, PlusCircle, FilePlus2];
@@ -29,45 +30,34 @@ const SCREEN_ICONS = [Home, Calendar, Wallet, PlusCircle, FilePlus2];
 export function ScreensSection() {
   const [activeScreenIndex, setActiveScreenIndex] = useState(0);
   const [activeHotspot, setActiveHotspot] = useState<Hotspot | null>(
-    APP_SCREENS[0].hotspots[0]
+    APP_SCREENS_BY_LOCALE.id[0].hotspots[0]
   );
   const [showHotspots, setShowHotspots] = useState(true);
   const sectionRef = useRef<HTMLElement>(null);
   const phoneFrameRef = useRef<HTMLDivElement>(null);
-  const detailsColRef = useRef<HTMLDivElement>(null);
+  const screenStoryRefs = useRef<(HTMLDivElement | null)[]>([]);
   const touchStartXRef = useRef<number | null>(null);
+  const isJumpingRef = useRef(false);
+
   const { locale } = useLanguage();
   const reducedMotion = useReducedMotion();
   const copy = COPY_BY_LOCALE[locale].screens;
+  const screens = APP_SCREENS_BY_LOCALE[locale];
 
-  const currentScreen = APP_SCREENS[activeScreenIndex];
+  const currentScreen = screens[activeScreenIndex] || screens[0];
 
-  // Animate screen transition when user switches screens with interruptible overwrite: "auto"
+  // Animate screen transition when user switches screens with interruptible overwrite
   useGSAP(
     () => {
       if (reducedMotion) return;
       if (phoneFrameRef.current) {
         gsap.fromTo(
           phoneFrameRef.current,
-          { scale: 0.98, opacity: 0.4 },
+          { scale: 0.98, opacity: 0.5 },
           {
             scale: 1,
             opacity: 1,
-            duration: 0.32,
-            ease: "power2.out",
-            overwrite: "auto",
-            clearProps: "transform,opacity",
-          }
-        );
-      }
-      if (detailsColRef.current) {
-        gsap.fromTo(
-          detailsColRef.current,
-          { y: 10, opacity: 0.35 },
-          {
-            y: 0,
-            opacity: 1,
-            duration: 0.32,
+            duration: 0.35,
             ease: "power2.out",
             overwrite: "auto",
             clearProps: "transform,opacity",
@@ -78,43 +68,68 @@ export function ScreensSection() {
     { dependencies: [activeScreenIndex, reducedMotion] }
   );
 
-  // UI/UX Pro Max Scroll Reveal & Stagger for Screen Tabs
+  // Scroll-driven screen synchronization on desktop: as user scrolls through the 5 screens, the sticky phone updates
   useGSAP(
     () => {
+      if (reducedMotion) return;
+
       const mm = gsap.matchMedia();
-      mm.add("(prefers-reduced-motion: no-preference)", () => {
-        gsap.from("[data-screen-tab]", {
-          opacity: 0,
-          y: 10,
-          duration: 0.32,
-          stagger: 0.04,
-          ease: "power1.out",
-          clearProps: "transform,opacity",
-          scrollTrigger: {
-            trigger: sectionRef.current,
-            start: "top 85%",
-            once: true,
-          },
+
+      mm.add("(min-width: 1024px)", () => {
+        screenStoryRefs.current.forEach((storyEl, idx) => {
+          if (!storyEl) return;
+
+          ScrollTrigger.create({
+            trigger: storyEl,
+            start: "top 50%",
+            end: "bottom 50%",
+            onEnter: () => {
+              if (isJumpingRef.current) return;
+              setActiveScreenIndex(idx);
+              setActiveHotspot(screens[idx].hotspots[0] || null);
+            },
+            onEnterBack: () => {
+              if (isJumpingRef.current) return;
+              setActiveScreenIndex(idx);
+              setActiveHotspot(screens[idx].hotspots[0] || null);
+            },
+          });
         });
       });
     },
-    { scope: sectionRef }
+    { scope: sectionRef, dependencies: [reducedMotion, screens] }
   );
 
   const switchScreen = (index: number) => {
     setActiveScreenIndex(index);
-    setActiveHotspot(APP_SCREENS[index].hotspots[0] || null);
+    setActiveHotspot(screens[index].hotspots[0] || null);
+  };
+
+  const jumpToScreen = (index: number) => {
+    switchScreen(index);
+    const target = screenStoryRefs.current[index];
+    if (target && window.innerWidth >= 1024) {
+      isJumpingRef.current = true;
+      const topOffset = target.getBoundingClientRect().top + window.scrollY - 100;
+      window.scrollTo({
+        top: topOffset,
+        behavior: "smooth",
+      });
+      setTimeout(() => {
+        isJumpingRef.current = false;
+      }, 600);
+    }
   };
 
   const handleKeyDown = (e: React.KeyboardEvent) => {
     if (e.key === "ArrowRight") {
       e.preventDefault();
-      const next = Math.min(APP_SCREENS.length - 1, activeScreenIndex + 1);
-      switchScreen(next);
+      const next = Math.min(screens.length - 1, activeScreenIndex + 1);
+      jumpToScreen(next);
     } else if (e.key === "ArrowLeft") {
       e.preventDefault();
       const prev = Math.max(0, activeScreenIndex - 1);
-      switchScreen(prev);
+      jumpToScreen(prev);
     }
   };
 
@@ -127,7 +142,7 @@ export function ScreensSection() {
     const deltaX = e.changedTouches[0].clientX - touchStartXRef.current;
     const threshold = 40;
 
-    if (deltaX < -threshold && activeScreenIndex < APP_SCREENS.length - 1) {
+    if (deltaX < -threshold && activeScreenIndex < screens.length - 1) {
       switchScreen(activeScreenIndex + 1);
     } else if (deltaX > threshold && activeScreenIndex > 0) {
       switchScreen(activeScreenIndex - 1);
@@ -141,11 +156,11 @@ export function ScreensSection() {
       id="screens"
       ref={sectionRef}
       aria-labelledby="screens-heading"
-      className="relative py-20 sm:py-28 border-b border-zinc-800 bg-zinc-950"
+      className="relative py-16 sm:py-24 border-b border-zinc-800 bg-zinc-950"
     >
       <div className="w-full max-w-6xl mx-auto px-4 sm:px-6">
-        {/* Asymmetric Ledger Header matching Buku Kas Presisi identity (#20) */}
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 pb-10 mb-10 border-b border-zinc-800 items-end">
+        {/* Asymmetric Ledger Header */}
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 pb-8 mb-8 border-b border-zinc-800 items-end">
           <div className="lg:col-span-7">
             <div className="text-xs font-mono text-[#38BDF8] mb-3">
               {copy.indexCode}
@@ -161,7 +176,7 @@ export function ScreensSection() {
             </p>
           </div>
 
-          {/* Right Controls: Pin Toggle + Stepper (All buttons >=44px tap targets, #8) */}
+          {/* Right Controls: Pin Toggle + Stepper */}
           <div className="lg:col-span-5 flex flex-wrap items-center lg:justify-end gap-2">
             <button
               type="button"
@@ -189,20 +204,20 @@ export function ScreensSection() {
               <button
                 type="button"
                 disabled={activeScreenIndex === 0}
-                onClick={() => switchScreen(Math.max(0, activeScreenIndex - 1))}
+                onClick={() => jumpToScreen(Math.max(0, activeScreenIndex - 1))}
                 className="min-h-11 min-w-11 inline-flex items-center justify-center rounded-md text-zinc-300 hover:text-white hover:bg-zinc-800 disabled:opacity-30 disabled:pointer-events-none transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#38BDF8]"
                 aria-label={locale === "id" ? "Layar Sebelumnya" : "Previous Screen"}
               >
                 <ChevronLeft className="w-4 h-4" aria-hidden="true" />
               </button>
               <span className="text-xs font-mono text-zinc-200 px-2.5 tabular-nums">
-                0{activeScreenIndex + 1} / 0{APP_SCREENS.length}
+                0{activeScreenIndex + 1} / 0{screens.length}
               </span>
               <button
                 type="button"
-                disabled={activeScreenIndex === APP_SCREENS.length - 1}
+                disabled={activeScreenIndex === screens.length - 1}
                 onClick={() =>
-                  switchScreen(Math.min(APP_SCREENS.length - 1, activeScreenIndex + 1))
+                  jumpToScreen(Math.min(screens.length - 1, activeScreenIndex + 1))
                 }
                 className="min-h-11 min-w-11 inline-flex items-center justify-center rounded-md text-zinc-300 hover:text-white hover:bg-zinc-800 disabled:opacity-30 disabled:pointer-events-none transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#38BDF8]"
                 aria-label={locale === "id" ? "Layar Selanjutnya" : "Next Screen"}
@@ -213,64 +228,61 @@ export function ScreensSection() {
           </div>
         </div>
 
-        {/* Ledger Tab Bar with Keyboard Arrow Support & Visible Focus Ring (#7, #8) */}
-        <div
-          role="tablist"
-          aria-label={
-            locale === "id" ? "Layar Aplikasi Mobile" : "Mobile Application Screens"
-          }
-          onKeyDown={handleKeyDown}
-          className="grid grid-cols-2 sm:grid-cols-5 gap-2 mb-10"
-        >
-          {APP_SCREENS.map((screen, idx) => {
-            const Icon = SCREEN_ICONS[idx] || Smartphone;
-            const isSelected = activeScreenIndex === idx;
-            return (
-              <button
-                key={screen.id}
-                data-screen-tab
-                type="button"
-                role="tab"
-                id={`screen-tab-${screen.id}`}
-                aria-selected={isSelected}
-                aria-controls={`screen-panel-${screen.id}`}
-                onClick={() => switchScreen(idx)}
-                className={cn(
-                  "min-h-11 flex items-center gap-2 px-3.5 py-2.5 rounded-lg text-xs font-mono transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#38BDF8]",
-                  isSelected
-                    ? "bg-zinc-900 text-white border border-[#38BDF8] font-semibold"
-                    : "bg-zinc-900/50 text-zinc-400 hover:text-zinc-200 border border-zinc-800"
-                )}
-              >
-                <Icon
+        {/* Sticky Tab Bar on Desktop & Full Tabs on Mobile */}
+        <div className="sticky top-16 z-20 -mx-4 px-4 sm:-mx-6 sm:px-6 py-2.5 bg-zinc-950/95 backdrop-blur-md border-y border-zinc-800/90 mb-8 transition-colors">
+          <div
+            role="tablist"
+            aria-label={
+              locale === "id" ? "Layar Aplikasi Mobile" : "Mobile Application Screens"
+            }
+            onKeyDown={handleKeyDown}
+            className="max-w-6xl mx-auto flex items-center justify-between sm:justify-start gap-1.5 overflow-x-auto"
+          >
+            {screens.map((screen, idx) => {
+              const Icon = SCREEN_ICONS[idx] || Smartphone;
+              const isSelected = activeScreenIndex === idx;
+              return (
+                <button
+                  key={screen.id}
+                  data-screen-tab
+                  type="button"
+                  role="tab"
+                  id={`screen-tab-${screen.id}`}
+                  aria-selected={isSelected}
+                  aria-controls={`screen-panel-${screen.id}`}
+                  onClick={() => jumpToScreen(idx)}
                   className={cn(
-                    "w-4 h-4 shrink-0",
-                    isSelected ? "text-[#38BDF8]" : "text-zinc-500"
+                    "min-h-10 flex items-center gap-2 px-3 py-1.5 rounded-lg text-xs font-mono transition-colors cursor-pointer shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#38BDF8]",
+                    isSelected
+                      ? "bg-zinc-900 text-white border border-[#38BDF8] font-semibold"
+                      : "bg-zinc-900/50 text-zinc-400 hover:text-zinc-200 border border-zinc-800"
                   )}
-                  aria-hidden="true"
-                />
-                <span className="truncate">
-                  0{idx + 1}. {screen.tabLabel}
-                </span>
-              </button>
-            );
-          })}
+                >
+                  <Icon
+                    className={cn(
+                      "w-3.5 h-3.5 shrink-0",
+                      isSelected ? "text-[#38BDF8]" : "text-zinc-500"
+                    )}
+                    aria-hidden="true"
+                  />
+                  <span>
+                    0{idx + 1}. {screen.tabLabel}
+                  </span>
+                </button>
+              );
+            })}
+          </div>
         </div>
 
-        {/* Main Hardware Inspection Grid (No decorative blur-3xl glow or glassmorphism, #10 & #11) */}
-        <div
-          role="tabpanel"
-          id={`screen-panel-${currentScreen.id}`}
-          aria-labelledby={`screen-tab-${currentScreen.id}`}
-          className="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-12 items-start"
-        >
-          {/* Left Column: Crisp Structural Hardware Frame (5 cols) */}
-          <div className="lg:col-span-5 flex flex-col items-center">
+        {/* Main Hardware Inspection Grid */}
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-12 items-start">
+          {/* Left Column: Sticky Structural Hardware Frame on Desktop */}
+          <div className="lg:col-span-5 flex flex-col items-center lg:sticky lg:top-28 lg:self-start">
             <div
               ref={phoneFrameRef}
               onTouchStart={handleTouchStart}
               onTouchEnd={handleTouchEnd}
-              className="relative z-10 w-[272px] sm:w-[296px] rounded-[36px] bg-zinc-900 p-2.5 border-2 border-zinc-700 touch-pan-y select-none"
+              className="relative z-10 w-[272px] sm:w-[296px] rounded-[36px] bg-zinc-900 p-2.5 border-2 border-zinc-700 select-none shadow-2xl"
             >
               {/* Inner Screen Viewport matching exact 1080x2412 screenshot ratio */}
               <div className="relative w-full aspect-[1080/2412] rounded-[28px] bg-zinc-950 overflow-hidden border border-zinc-800">
@@ -280,10 +292,10 @@ export function ScreensSection() {
                   fill
                   sizes="(max-width: 640px) 272px, 296px"
                   priority={activeScreenIndex === 0}
-                  className="object-cover select-none pointer-events-none"
+                  className="object-cover select-none pointer-events-none transition-opacity duration-200"
                 />
 
-                {/* Hotspot Beacons: >=44px (w-11 h-11) tap target & no infinite animate-ping (#6, #8) */}
+                {/* Hotspot Beacons */}
                 {showHotspots &&
                   currentScreen.hotspots.map((spot, idx) => {
                     const isSelected = activeHotspot?.id === spot.id;
@@ -311,117 +323,151 @@ export function ScreensSection() {
                   })}
               </div>
             </div>
+
+            <p className="text-[11px] font-mono text-zinc-400 mt-4 text-center">
+              {locale === "id"
+                ? "Layar 0" + (activeScreenIndex + 1) + ": " + currentScreen.title
+                : "Screen 0" + (activeScreenIndex + 1) + ": " + currentScreen.title}
+            </p>
           </div>
 
-          {/* Right Column: Screen Narrative + Ledger Annotation Table (7 cols, #19, #20) */}
-          <div ref={detailsColRef} className="lg:col-span-7 space-y-6">
-            {/* Screen Overview Header with Contextual Live Status */}
-            <div
-              role="status"
-              aria-atomic="true"
-              className="p-6 rounded-lg bg-zinc-900 border border-zinc-800"
-            >
-              <div className="flex flex-wrap items-center justify-between gap-2 mb-3">
-                <span className="text-xs font-mono text-[#38BDF8] font-bold">
-                  [{currentScreen.badge}]
-                </span>
-                <span className="text-xs font-mono text-zinc-400 tabular-nums">
-                  {locale === "id"
-                    ? `LAYAR 0${activeScreenIndex + 1} DARI 0${APP_SCREENS.length}`
-                    : `SCREEN 0${activeScreenIndex + 1} OF 0${APP_SCREENS.length}`}
-                </span>
-              </div>
+          {/* Right Column: All 5 Screen Stories Sequentially Scrollable on Desktop */}
+          <div className="lg:col-span-7 space-y-12">
+            {screens.map((screen, idx) => {
+              const isActive = activeScreenIndex === idx;
+              return (
+                <div
+                  key={screen.id}
+                  id={`screen-story-${screen.id}`}
+                  ref={(el) => {
+                    screenStoryRefs.current[idx] = el;
+                  }}
+                  className={cn(
+                    "p-6 sm:p-7 rounded-xl bg-zinc-900 border transition-all duration-300",
+                    isActive
+                      ? "border-[#38BDF8] ring-1 ring-[#38BDF8]/30 shadow-xl"
+                      : "border-zinc-800 opacity-60 hover:opacity-90"
+                  )}
+                >
+                  {/* Screen Overview Header with Contextual Live Status */}
+                  <div className="mb-4">
+                    <div className="flex flex-wrap items-center justify-between gap-2 mb-2.5">
+                      <span className="text-xs font-mono text-[#38BDF8] font-bold">
+                        [{screen.badge}]
+                      </span>
+                      <span className="text-xs font-mono text-zinc-400 tabular-nums">
+                        {locale === "id"
+                          ? `LAYAR 0${idx + 1} DARI 0${screens.length}`
+                          : `SCREEN 0${idx + 1} OF 0${screens.length}`}
+                      </span>
+                    </div>
 
-              <h3 className="text-2xl sm:text-3xl font-bold text-white mb-2">
-                {currentScreen.title}
-              </h3>
-              <p className="text-xs sm:text-sm font-mono text-zinc-400 mb-4">
-                {currentScreen.subtitle}
-              </p>
-              <p className="text-sm sm:text-base text-zinc-300 leading-relaxed">
-                {currentScreen.description}
-              </p>
-            </div>
+                    <h3 className="text-2xl sm:text-3xl font-bold text-white mb-2">
+                      {screen.title}
+                    </h3>
+                    <p className="text-xs sm:text-sm font-mono text-zinc-400 mb-3">
+                      {screen.subtitle}
+                    </p>
+                    <p className="text-sm sm:text-base text-zinc-300 leading-relaxed">
+                      {screen.description}
+                    </p>
+                  </div>
 
-            {/* Interactive UX & Engineering Decision Ledger Rows */}
-            <div className="rounded-lg border border-zinc-800 bg-zinc-900 overflow-hidden">
-              <div className="px-4 py-3 bg-zinc-950 border-b border-zinc-800 flex items-center justify-between text-xs font-mono text-zinc-400">
-                <span>
-                  {locale === "id"
-                    ? "BAGIAN UTAMA LAYAR & FUNGSI FITUR"
-                    : "SCREEN HIGHLIGHTS & FEATURE ROLES"}
-                </span>
-                <span>
-                  {locale === "id"
-                    ? "Pilih baris untuk menyorot titik"
-                    : "Select row to highlight pin"}
-                </span>
-              </div>
+                  {/* Hotspots Ledger Table */}
+                  <div className="rounded-lg border border-zinc-800 bg-zinc-950 overflow-hidden mt-5">
+                    <div className="px-4 py-2.5 bg-zinc-950 border-b border-zinc-800 flex items-center justify-between text-xs font-mono text-zinc-400">
+                      <span>
+                        {locale === "id"
+                          ? "FITUR & BAGIAN UTAMA"
+                          : "HIGHLIGHTS & ROLES"}
+                      </span>
+                      <span>
+                        {locale === "id"
+                          ? "Klik untuk sorot titik"
+                          : "Click to highlight"}
+                      </span>
+                    </div>
 
-              <div className="divide-y divide-zinc-800">
-                {currentScreen.hotspots.map((spot, idx) => {
-                  const isSelected = activeHotspot?.id === spot.id;
-                  return (
-                    <button
-                      key={spot.id}
-                      type="button"
-                      onClick={() => {
-                        setActiveHotspot(spot);
-                        setShowHotspots(true);
-                      }}
-                      className={cn(
-                        "w-full text-left p-5 transition-colors cursor-pointer block focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-[#38BDF8]",
-                        isSelected
-                          ? "bg-zinc-950/90"
-                          : "bg-zinc-900 hover:bg-zinc-950/40"
-                      )}
-                    >
-                      <div className="flex items-center justify-between gap-3 mb-2">
-                        <div className="flex items-center gap-2.5">
-                          <span
+                    <div className="divide-y divide-zinc-800">
+                      {screen.hotspots.map((spot, spotIdx) => {
+                        const isHotspotActive =
+                          isActive && activeHotspot?.id === spot.id;
+                        return (
+                          <button
+                            key={spot.id}
+                            type="button"
+                            onClick={() => {
+                              switchScreen(idx);
+                              setActiveHotspot(spot);
+                              setShowHotspots(true);
+                            }}
                             className={cn(
-                              "w-6 h-6 rounded-md font-mono text-xs font-bold inline-flex items-center justify-center shrink-0 transition-colors",
-                              isSelected
-                                ? "bg-[#38BDF8] text-zinc-950"
-                                : "bg-zinc-800 text-zinc-300"
+                              "w-full text-left p-4 transition-colors cursor-pointer block focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-[#38BDF8]",
+                              isHotspotActive
+                                ? "bg-zinc-900/90"
+                                : "hover:bg-zinc-900/40"
                             )}
                           >
-                            {idx + 1}
-                          </span>
-                          <h4
-                            className={cn(
-                              "text-sm sm:text-base font-bold transition-colors",
-                              isSelected ? "text-white" : "text-zinc-200"
-                            )}
-                          >
-                            {spot.title}
-                          </h4>
-                        </div>
+                            <div className="flex items-center justify-between gap-3 mb-1.5">
+                              <div className="flex items-center gap-2">
+                                <span
+                                  className={cn(
+                                    "w-5 h-5 rounded font-mono text-xs font-bold inline-flex items-center justify-center shrink-0 transition-colors",
+                                    isHotspotActive
+                                      ? "bg-[#38BDF8] text-zinc-950"
+                                      : "bg-zinc-800 text-zinc-300"
+                                  )}
+                                >
+                                  {spotIdx + 1}
+                                </span>
+                                <h4
+                                  className={cn(
+                                    "text-sm font-bold transition-colors",
+                                    isHotspotActive ? "text-white" : "text-zinc-200"
+                                  )}
+                                >
+                                  {spot.title}
+                                </h4>
+                              </div>
 
-                        <div className="flex items-center gap-2 shrink-0">
-                          <Badge
-                            variant={isSelected ? "brand" : "neutral"}
-                            size="sm"
-                          >
-                            {spot.tag}
-                          </Badge>
-                          {isSelected && (
-                            <CheckCircle2
-                              className="w-4 h-4 text-[#38BDF8] hidden sm:inline"
-                              aria-hidden="true"
-                            />
-                          )}
-                        </div>
-                      </div>
+                              <div className="flex items-center gap-2 shrink-0">
+                                <Badge
+                                  variant={isHotspotActive ? "brand" : "neutral"}
+                                  size="sm"
+                                >
+                                  {spot.tag}
+                                </Badge>
+                                {isHotspotActive && (
+                                  <CheckCircle2
+                                    className="w-3.5 h-3.5 text-[#38BDF8]"
+                                    aria-hidden="true"
+                                  />
+                                )}
+                              </div>
+                            </div>
 
-                      <p className="text-xs sm:text-sm text-zinc-300 leading-relaxed pl-8">
-                        {spot.explanation}
-                      </p>
-                    </button>
-                  );
-                })}
-              </div>
-            </div>
+                            <p className="text-xs text-zinc-300 leading-relaxed pl-7">
+                              {spot.explanation}
+                            </p>
+                          </button>
+                        );
+                      })}
+                    </div>
+                  </div>
+
+                  {idx < screens.length - 1 && (
+                    <div className="pt-4 text-xs font-mono text-zinc-400 flex items-center gap-1.5">
+                      <ArrowDown className="w-3 h-3 text-[#38BDF8]" aria-hidden="true" />
+                      <span>
+                        {locale === "id"
+                          ? `Scroll ke bawah untuk Layar 0${idx + 2}: ${screens[idx + 1].tabLabel}`
+                          : `Scroll down for Screen 0${idx + 2}: ${screens[idx + 1].tabLabel}`}
+                      </span>
+                    </div>
+                  )}
+                </div>
+              );
+            })}
           </div>
         </div>
       </div>

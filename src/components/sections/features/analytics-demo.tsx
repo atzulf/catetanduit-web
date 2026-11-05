@@ -2,7 +2,7 @@
 
 import React, { useState } from "react";
 import { formatRupiah } from "@/lib/utils";
-import { Calendar, CheckCircle2, Wallet } from "lucide-react";
+import { Calendar, CheckCircle2, Wallet, X } from "lucide-react";
 
 type WalletFilter = "ALL" | "JAJAN" | "TRANSPORT";
 
@@ -77,11 +77,14 @@ const ACTIVE_CALENDAR_DAYS: Array<{
 
 export function AnalyticsDemo() {
   const [selectedWallet, setSelectedWallet] = useState<WalletFilter>("ALL");
+  const [selectedDate, setSelectedDate] = useState<number | null>(null);
 
-  const filteredTx =
-    selectedWallet === "ALL"
-      ? SAMPLE_TRANSACTIONS
-      : SAMPLE_TRANSACTIONS.filter((t) => t.walletKey === selectedWallet);
+  const filteredTx = SAMPLE_TRANSACTIONS.filter((t) => {
+    const matchesWallet =
+      selectedWallet === "ALL" ? true : t.walletKey === selectedWallet;
+    const matchesDate = selectedDate === null ? true : t.date === selectedDate;
+    return matchesWallet && matchesDate;
+  });
 
   const totalIncome = 11550000;
   const totalExpense =
@@ -102,11 +105,11 @@ export function AnalyticsDemo() {
               Kalender Transaksi & Filter Multi-Dompet
             </h4>
             <p className="text-xs text-zinc-400 mt-0.5">
-              Saring transaksi per Dompet Kecil dan pantau tanggal aktif di kalender bulanan.
+              Pilih tanggal pada kalender atau saring dompet untuk memfilter transaksi.
             </p>
           </div>
 
-          {/* Wallet Filter Pills matching public/b.jpg (min 8px gap-2 touch spacing) */}
+          {/* Wallet Filter Pills matching public/b.jpg */}
           <div className="flex flex-wrap items-center gap-2">
             {[
               { key: "ALL" as const, label: "Semua Dompet" },
@@ -155,13 +158,14 @@ export function AnalyticsDemo() {
           </div>
         </div>
 
-        {/* Monthly Calendar Strip with Green/Red Active Date Markers (matching public/b.jpg) */}
+        {/* Monthly Calendar Strip with Clickable Interactive Dates */}
         <div className="mb-5 p-4 rounded-lg bg-zinc-950 border border-zinc-800">
-          <div className="flex justify-between items-center text-xs font-mono text-zinc-400 mb-3">
+          <div className="flex flex-wrap justify-between items-center text-xs font-mono text-zinc-400 mb-3 gap-2">
             <span className="flex items-center gap-1.5 text-zinc-200 font-semibold">
               <Calendar className="w-3.5 h-3.5 text-[#38BDF8]" aria-hidden="true" />
-              <span>KALENDER TRANSAKSI OKTOBER</span>
+              <span>KALENDER OKTOBER (KLIK TANGGAL)</span>
             </span>
+
             <div className="flex items-center gap-3 text-[11px]">
               <span className="inline-flex items-center gap-1 text-[#10B981]">
                 <span className="w-2 h-2 rounded-full bg-[#10B981]" />
@@ -171,6 +175,16 @@ export function AnalyticsDemo() {
                 <span className="w-2 h-2 rounded-full bg-[#F43F5E]" />
                 Pengeluaran
               </span>
+              {selectedDate !== null && (
+                <button
+                  type="button"
+                  onClick={() => setSelectedDate(null)}
+                  className="px-2 py-0.5 rounded bg-zinc-900 border border-zinc-700 text-[#38BDF8] hover:text-white inline-flex items-center gap-1 cursor-pointer"
+                >
+                  <X className="w-3 h-3" />
+                  <span>Reset Tanggal</span>
+                </button>
+              )}
             </div>
           </div>
 
@@ -181,21 +195,34 @@ export function AnalyticsDemo() {
               </span>
             ))}
             {ACTIVE_CALENDAR_DAYS.map((item) => {
-              let badgeClass = "bg-zinc-900 text-zinc-400 border-zinc-800";
+              const isSelected = selectedDate === item.day;
+              let badgeClass =
+                "bg-zinc-900 text-zinc-400 border-zinc-800 hover:border-zinc-700";
+
               if (item.type === "INCOME") {
-                badgeClass =
-                  "bg-[#10B981]/20 text-[#10B981] border-[#10B981] font-bold";
+                badgeClass = isSelected
+                  ? "bg-[#10B981] text-zinc-950 border-white font-bold ring-2 ring-[#10B981]"
+                  : "bg-[#10B981]/20 text-[#10B981] border-[#10B981] font-bold hover:bg-[#10B981]/30";
               } else if (item.type === "EXPENSE") {
-                badgeClass =
-                  "bg-[#F43F5E]/20 text-[#F43F5E] border-[#F43F5E] font-bold";
+                badgeClass = isSelected
+                  ? "bg-[#F43F5E] text-white border-white font-bold ring-2 ring-[#F43F5E]"
+                  : "bg-[#F43F5E]/20 text-[#F43F5E] border-[#F43F5E] font-bold hover:bg-[#F43F5E]/30";
+              } else if (isSelected) {
+                badgeClass = "bg-zinc-800 text-white border-[#38BDF8] font-bold";
               }
+
               return (
-                <div
+                <button
                   key={item.day}
-                  className={`py-2 rounded-lg border ${badgeClass}`}
+                  type="button"
+                  onClick={() =>
+                    setSelectedDate(selectedDate === item.day ? null : item.day)
+                  }
+                  aria-label={`Pilih tanggal ${item.day} Oktober`}
+                  className={`py-2 rounded-lg border transition-all cursor-pointer ${badgeClass}`}
                 >
                   {item.day}
-                </div>
+                </button>
               );
             })}
           </div>
@@ -203,33 +230,49 @@ export function AnalyticsDemo() {
 
         {/* Filtered Transactions List */}
         <div className="space-y-2 font-mono text-xs tabular-nums">
-          {filteredTx.map((tx) => (
-            <div
-              key={tx.id}
-              className="p-3 rounded-lg bg-zinc-950 border border-zinc-800 flex items-center justify-between gap-2"
-            >
-              <div className="flex items-center gap-2.5 min-w-0">
-                <span className="px-2 py-1 rounded bg-zinc-900 border border-zinc-800 text-[10px] text-zinc-300 shrink-0">
-                  {tx.date} Okt
-                </span>
-                <div className="min-w-0">
-                  <p className="text-zinc-100 font-semibold truncate">{tx.title}</p>
-                  <p className="text-[10px] text-zinc-400 flex items-center gap-1">
-                    <Wallet className="w-3 h-3 text-[#38BDF8]" aria-hidden="true" />
-                    <span>{tx.wallet}</span>
-                  </p>
-                </div>
-              </div>
-              <span
-                className={`font-bold shrink-0 ${
-                  tx.type === "INCOME" ? "text-[#10B981]" : "text-[#F43F5E]"
-                }`}
+          {filteredTx.length === 0 ? (
+            <div className="p-4 rounded-lg bg-zinc-950 border border-zinc-800 text-center text-zinc-400">
+              Tidak ada transaksi pada filter yang dipilih.{" "}
+              <button
+                type="button"
+                onClick={() => {
+                  setSelectedWallet("ALL");
+                  setSelectedDate(null);
+                }}
+                className="text-[#38BDF8] underline ml-1 cursor-pointer"
               >
-                {tx.type === "INCOME" ? "+" : "-"}
-                {formatRupiah(tx.amount)}
-              </span>
+                Reset Semua Filter
+              </button>
             </div>
-          ))}
+          ) : (
+            filteredTx.map((tx) => (
+              <div
+                key={tx.id}
+                className="p-3 rounded-lg bg-zinc-950 border border-zinc-800 flex items-center justify-between gap-2"
+              >
+                <div className="flex items-center gap-2.5 min-w-0">
+                  <span className="px-2 py-1 rounded bg-zinc-900 border border-zinc-800 text-[10px] text-zinc-300 shrink-0">
+                    {tx.date} Okt
+                  </span>
+                  <div className="min-w-0">
+                    <p className="text-zinc-100 font-semibold truncate">{tx.title}</p>
+                    <p className="text-[10px] text-zinc-400 flex items-center gap-1">
+                      <Wallet className="w-3 h-3 text-[#38BDF8]" aria-hidden="true" />
+                      <span>{tx.wallet}</span>
+                    </p>
+                  </div>
+                </div>
+                <span
+                  className={`font-bold shrink-0 ${
+                    tx.type === "INCOME" ? "text-[#10B981]" : "text-[#F43F5E]"
+                  }`}
+                >
+                  {tx.type === "INCOME" ? "+" : "-"}
+                  {formatRupiah(tx.amount)}
+                </span>
+              </div>
+            ))
+          )}
         </div>
       </div>
 
@@ -238,7 +281,9 @@ export function AnalyticsDemo() {
           <CheckCircle2 className="w-3.5 h-3.5" aria-hidden="true" />
           <span>Arus Keuangan Positif 39% dari pemasukan (+Rp 4.490.000).</span>
         </span>
-        <span className="text-zinc-400">FILTER DOMPET AKTIF</span>
+        <span className="text-zinc-400">
+          {selectedDate ? `FILTER: ${selectedDate} OKT` : "SEMUA TANGGAL"}
+        </span>
       </div>
     </div>
   );

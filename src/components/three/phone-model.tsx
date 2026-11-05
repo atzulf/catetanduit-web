@@ -187,6 +187,22 @@ export function PhoneModel({
         <meshBasicMaterial ref={screenMatRef} color="#0f172a" toneMapped={false} />
       </mesh>
 
+      {/* 2.5D Physical Glass Reflection Layer: catches studio specular light without dimming screenshot */}
+      <mesh position={[0, 0, 0.094]}>
+        <planeGeometry args={[1.97, 4.4]} />
+        <meshPhysicalMaterial
+          transparent
+          opacity={0.16}
+          roughness={0.08}
+          metalness={0.1}
+          reflectivity={0.9}
+          clearcoat={1}
+          clearcoatRoughness={0.06}
+          color="#ffffff"
+          depthWrite={false}
+        />
+      </mesh>
+
       {/* Subtle Top Speaker / Camera Cutout Pill */}
       <RoundedBox args={[0.46, 0.09, 0.02]} radius={0.04} smoothness={4} position={[0, 2.08, 0.096]}>
         <meshBasicMaterial color="#09090B" toneMapped={false} />

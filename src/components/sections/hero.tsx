@@ -12,8 +12,8 @@ import { formatRupiah } from "@/lib/utils";
 const HeroCanvas = dynamic(() => import("@/components/three/hero-canvas"), {
   ssr: false,
   loading: () => (
-    <div className="w-full h-[460px] sm:h-[520px] lg:h-[560px] flex items-center justify-center rounded-lg border border-zinc-800 bg-zinc-900/50">
-      <div className="w-56 h-[380px] rounded-lg bg-zinc-900 border border-zinc-800 flex items-center justify-center text-xs font-mono text-zinc-400">
+    <div className="w-full h-[450px] sm:h-[480px] lg:h-[500px] flex items-center justify-center">
+      <div className="text-xs font-mono text-zinc-500 animate-pulse">
         MEMUAT PRATINJAU 3D...
       </div>
     </div>
@@ -119,7 +119,9 @@ export function HeroSection() {
             <span className="text-zinc-200">{copy.indexCode}</span>
           </div>
           <div className="tabular-nums text-zinc-400">
-            DOMPET UTAMA + DOMPET KECIL TERHUBUNG
+            {locale === "id"
+              ? "DOMPET UTAMA + DOMPET KECIL TERHUBUNG"
+              : "CONNECTED MAIN & SUB-WALLETS"}
           </div>
           <div
             data-hero-rule

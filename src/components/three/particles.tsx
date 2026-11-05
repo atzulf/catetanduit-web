@@ -77,16 +77,8 @@ export function Particles({
 
   return (
     <group>
-      {/* Background Orthographic Ledger Calibration Grid */}
-      <group ref={gridGroupRef} position={[0, 0, -0.9]}>
-        <gridHelper
-          args={[6.5, 13, "#27272A", "#18181B"]}
-          rotation={[Math.PI / 2, 0, 0]}
-        />
-      </group>
-
       {/* Top-Right 3D Envelope Threshold Plate (SAFE / WARNING / EXCEEDED meter) */}
-      <group ref={safePlateRef} position={[1.18, 1.05, 0.45]} scale={0.85} rotation={[0.06, -0.28, 0]}>
+      <group ref={safePlateRef} position={[1.28, 1.05, 0.35]} scale={0.75} rotation={[0.06, -0.24, 0]}>
         <RoundedBox args={[1.18, 0.52, 0.06]} radius={0.06} smoothness={4}>
           <meshStandardMaterial color="#121215" metalness={0.6} roughness={0.25} />
         </RoundedBox>
@@ -121,7 +113,7 @@ export function Particles({
       </group>
 
       {/* Bottom-Left 3D Daily Spending Pacing Node */}
-      <group ref={pacingPlateRef} position={[-1.18, -0.95, 0.42]} scale={0.85} rotation={[-0.05, 0.26, 0]}>
+      <group ref={pacingPlateRef} position={[-1.28, -0.95, 0.35]} scale={0.75} rotation={[-0.05, 0.24, 0]}>
         <RoundedBox args={[1.14, 0.48, 0.06]} radius={0.06} smoothness={4}>
           <meshStandardMaterial color="#121215" metalness={0.6} roughness={0.25} />
         </RoundedBox>

@@ -1,3 +1,5 @@
+import type { Locale } from "@/components/providers/language-provider";
+
 export interface Hotspot {
   id: string;
   top: string;
@@ -18,7 +20,7 @@ export interface ScreenItem {
   hotspots: Hotspot[];
 }
 
-export const APP_SCREENS: ScreenItem[] = [
+export const APP_SCREENS_ID: ScreenItem[] = [
   {
     id: "dashboard",
     tabLabel: "Beranda",
@@ -179,3 +181,173 @@ export const APP_SCREENS: ScreenItem[] = [
     ],
   },
 ];
+
+export const APP_SCREENS_EN: ScreenItem[] = [
+  {
+    id: "dashboard",
+    tabLabel: "Home",
+    title: "Home & Daily Spending Pacing",
+    subtitle: "Main Wallet overview, daily pacing allowance, and cash allocation flow",
+    badge: "Main Home",
+    imageSrc: "/a.jpg",
+    description:
+      "Displays Main Wallet (Total Balance Rp 4,490,000), Positive Cashflow ratio (+39%), Daily Spending Pacing widget, and Cash Allocation Flow separating Allocated ceiling funds (Rp 250,000) from unallocated Free Cash (Rp 4,240,000).",
+    hotspots: [
+      {
+        id: "h-main-wallet",
+        top: "20%",
+        left: "88%",
+        title: "Main Wallet Card & Cashflow Ratio",
+        explanation:
+          "Shows current net balance (Rp 4,490,000) alongside positive cashflow ratio (39% of total income Rp 11,550,000).",
+        tag: "Cashflow Clarity",
+      },
+      {
+        id: "h-pacing",
+        top: "39%",
+        left: "88%",
+        title: "Daily Spending Pacing Widget",
+        explanation:
+          "Automatically calculates safe daily spending limit from remaining ceiling divided by remaining days in the month.",
+        tag: "Daily Pacing",
+      },
+      {
+        id: "h-allocation-flow",
+        top: "53%",
+        left: "88%",
+        title: "Cash Allocation Flow",
+        explanation:
+          "Separates Main Wallet into Allocated ceiling funds (Rp 250,000) and unallocated Free Cash (Rp 4,240,000).",
+        tag: "Envelope Sync",
+      },
+    ],
+  },
+  {
+    id: "transactions",
+    tabLabel: "Transactions",
+    title: "Monthly Calendar & Cashflow History",
+    subtitle: "Interactive calendar navigation with category sub-wallet filtering",
+    badge: "Transaction Calendar",
+    imageSrc: "/b.jpg",
+    description:
+      "Features an interactive monthly calendar marking active transaction dates (green for income, red for expense) and quick filters for category Sub-Wallets (All Wallets, Dompet Jajan, or Dompet Transportation).",
+    hotspots: [
+      {
+        id: "h-calendar-index",
+        top: "25%",
+        left: "88%",
+        title: "Monthly Calendar with Income & Expense Markers",
+        explanation:
+          "Marks active dates in the current month (Oct 5, 6, 26, and 29) with green circles for income and red for expenses.",
+        tag: "Monthly Calendar",
+      },
+      {
+        id: "h-wallet-filter",
+        top: "56%",
+        left: "88%",
+        title: "Multi-Wallet & Transaction Type Filters",
+        explanation:
+          "Enables instant filtering across All Wallets, Dompet Jajan, or Dompet Transportation alongside Income and Expense toggles.",
+        tag: "Wallet Filter",
+      },
+    ],
+  },
+  {
+    id: "envelope-detail",
+    tabLabel: "Sub-Wallet Detail",
+    title: "Sub-Wallet Detail & Quota Flow Formula",
+    subtitle: "Clear transparency for budget ceiling, spending, and category balance",
+    badge: "Wallet Details",
+    imageSrc: "/c.jpg",
+    description:
+      "Displays the connected Dompet Jajan detail view. Shows the explicit Quota Flow formula (Target Ceiling minus Spent equals Remaining Quota), 3 quick action buttons (Spend, Top-Up, Move), and micro-note search.",
+    hotspots: [
+      {
+        id: "h-quota-formula",
+        top: "42%",
+        left: "88%",
+        title: "Monthly Quota Flow Formula",
+        explanation:
+          "Explicitly details Target Ceiling (Rp 250,000) minus Spent (-Rp 0) equals Remaining Quota (Rp 250,000).",
+        tag: "Quota Flow",
+      },
+      {
+        id: "h-atomic-actions",
+        top: "57%",
+        left: "88%",
+        title: "3 Quick Actions: Spend, Top-Up, and Move",
+        explanation:
+          "Dedicated action buttons to quickly log an expense, add wallet funds, or transfer balance between sub-wallets.",
+        tag: "3 Quick Actions",
+      },
+    ],
+  },
+  {
+    id: "create-wallet",
+    tabLabel: "New Wallet",
+    title: "Customization & New Sub-Wallet Builder",
+    subtitle: "Configure budget categories with optional monthly spending ceilings",
+    badge: "Wallet Builder",
+    imageSrc: "/d.jpg",
+    description:
+      "Interface for creating new sub-wallet categories with visual icon selection and optional monthly budget ceilings. Background highlights automatic Over-Ceiling alert (Exceeded by Rp 7,010,000) on Dompet Transportation.",
+    hotspots: [
+      {
+        id: "h-modal-builder",
+        top: "48%",
+        left: "88%",
+        title: "New Wallet Modal & Icon Selector",
+        explanation:
+          "Quick form to create custom sub-wallets (e.g., Skincare, Pets, Hobbies, Vacation) complete with optional monthly ceiling.",
+        tag: "Zero-Friction UX",
+      },
+      {
+        id: "h-exceeded-guard",
+        top: "85%",
+        left: "88%",
+        title: "Budget Ceiling Threshold Guard",
+        explanation:
+          "Displays a prominent red badge (Over initial target budget by Rp 7,010,000) when expenses exceed the set ceiling.",
+        tag: "Threshold Guard",
+      },
+    ],
+  },
+  {
+    id: "record-tx",
+    tabLabel: "Log Transaction",
+    title: "Transaction Logging & Balance Impact Simulation",
+    subtitle: "Preview projected wallet and main cash balances before saving",
+    badge: "Real-Time Impact",
+    imageSrc: "/e.jpg",
+    description:
+      "Expense and income logging interface showing live balances on each wallet selection card, complete with a Balance Impact Simulation box before confirming the transaction.",
+    hotspots: [
+      {
+        id: "h-wallet-selector",
+        top: "46%",
+        left: "88%",
+        title: "Wallet Selector with Live Balances",
+        explanation:
+          "Each wallet card displays its current balance (e.g. Dompet Bonus: Rp 8,500,000) or ceiling warning before being selected.",
+        tag: "Live Balance",
+      },
+      {
+        id: "h-impact-preview",
+        top: "64%",
+        left: "88%",
+        title: "Balance Impact Simulation Box",
+        explanation:
+          "Displays side-by-side comparison of initial balances versus projected changes for both Dompet Bonus and the Main Wallet.",
+        tag: "Impact Preview",
+      },
+    ],
+  },
+];
+
+export const APP_SCREENS_BY_LOCALE: Record<Locale, ScreenItem[]> = {
+  id: APP_SCREENS_ID,
+  en: APP_SCREENS_EN,
+};
+
+// Default export for backward compatibility
+export const APP_SCREENS = APP_SCREENS_ID;

@@ -40,7 +40,7 @@ export function Navbar() {
                 Catetan Duit
               </span>
               <span className="text-[10px] text-zinc-400 font-mono">
-                Buku Kas Presisi
+                {locale === "id" ? "Buku Kas Presisi" : "Precision Cash Ledger"}
               </span>
             </div>
           </Link>

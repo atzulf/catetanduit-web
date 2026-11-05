@@ -26,7 +26,9 @@ export function Footer() {
                 Catetan Duit
               </span>
               <span className="text-xs font-mono text-[#38BDF8]">
-                / Dompet Utama & Dompet Kecil Terhubung
+                {locale === "id"
+                  ? "/ Dompet Utama & Dompet Kecil Terhubung"
+                  : "/ Connected Main & Sub-Wallets"}
               </span>
             </div>
 
@@ -87,7 +89,13 @@ export function Footer() {
                 <span className="text-white font-bold">{copy.statusLive}</span>
               </div>
               <span className="text-[11px] text-[#38BDF8]">
-                {showOverBudgetMode ? "MELEBIHI PLAFON" : "TERHUBUNG"}
+                {showOverBudgetMode
+                  ? locale === "id"
+                    ? "MELEBIHI PLAFON"
+                    : "OVER CEILING"
+                  : locale === "id"
+                  ? "TERHUBUNG"
+                  : "CONNECTED"}
               </span>
             </div>
 
@@ -98,7 +106,11 @@ export function Footer() {
               >
                 <AlertTriangle className="w-4 h-4 shrink-0 mt-0.5" aria-hidden="true" />
                 <div>
-                  <p className="font-bold">STATUS: MELEBIHI PLAFON ANGGARAN</p>
+                  <p className="font-bold">
+                    {locale === "id"
+                      ? "STATUS: MELEBIHI PLAFON ANGGARAN"
+                      : "STATUS: BUDGET CEILING EXCEEDED"}
+                  </p>
                   <p className="text-zinc-300">
                     {locale === "id"
                       ? "Ketika belanja Dompet Kecil melampaui Plafon Target, kartu dompet memberi peringatan merah dan Pacing Harian menjadi Rp 0/hari."
@@ -113,7 +125,9 @@ export function Footer() {
                     {locale === "id" ? "Dompet Utama:" : "Main Wallet:"}
                   </span>
                   <span className="text-white font-bold">
-                    Teralokasi + Kas Bebas
+                    {locale === "id"
+                      ? "Teralokasi + Kas Bebas"
+                      : "Allocated + Free Cash"}
                   </span>
                 </div>
                 <div className="flex justify-between">
@@ -121,7 +135,9 @@ export function Footer() {
                     {locale === "id" ? "Alur Kuota Plafon:" : "Ceiling Quota Flow:"}
                   </span>
                   <span className="text-[#10B981] font-bold">
-                    Plafon - Belanja = Sisa
+                    {locale === "id"
+                      ? "Plafon - Belanja = Sisa"
+                      : "Ceiling - Spent = Remaining"}
                   </span>
                 </div>
                 <div className="flex justify-between">
@@ -129,7 +145,9 @@ export function Footer() {
                     {locale === "id" ? "Aksi Dompet Kecil:" : "Sub-Wallet Actions:"}
                   </span>
                   <span className="text-[#38BDF8] font-bold">
-                    Belanja | Isi Saldo | Pindah
+                    {locale === "id"
+                      ? "Belanja | Isi Saldo | Pindah"
+                      : "Spend | Top-Up | Move"}
                   </span>
                 </div>
               </div>
@@ -155,10 +173,23 @@ export function Footer() {
           </div>
         </div>
 
-        {/* Clean Public Credits */}
-        <div className="pt-8 flex flex-col sm:flex-row items-center justify-between text-xs font-mono text-zinc-400 gap-4">
+        {/* Clean Credits */}
+        <div className="pt-8 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs font-mono text-zinc-500">
           <p>
-            © {new Date().getFullYear()} Catetan Duit. {copy.builtWith}
+            © {new Date().getFullYear()} Catetan Duit.{" "}
+            {locale === "id" ? "Dibuat oleh" : "Built by"}{" "}
+            <a
+              href={copy.authorUrl}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="text-zinc-300 hover:text-white underline underline-offset-4 decoration-zinc-700 hover:decoration-zinc-400 transition-colors"
+            >
+              {copy.authorName}
+            </a>
+          </p>
+
+          <p className="text-zinc-600 text-[11px]">
+            {copy.tagline}
           </p>
         </div>
       </div>
