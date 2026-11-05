@@ -1,37 +1,30 @@
 import { test, expect } from "@playwright/test";
 
 test.describe("Catetan Duit Showcase: E2E Smoke Suite", () => {
-  test("renders Hero, Philosophy, Features, Architecture, Screens, and Footer", async ({
+  test("renders Hero, Philosophy, Features, Screens, and Footer", async ({
     page,
   }) => {
     await page.goto("/");
 
     // Hero Section (Index 00)
-    await expect(page.locator("#hero-heading")).toContainText("Catat Cepat.");
+    await expect(page.locator("#hero-heading")).toContainText("Satu Dompet Utama.");
     await expect(
-      page.getByRole("link", { name: /Buka Spesifikasi Arsitektur/i })
+      page.getByRole("link", { name: /Coba Simulasi Fitur/i })
     ).toBeVisible();
 
     // Philosophy Section (Index 01)
     await expect(page.locator("#philosophy-heading")).toContainText(
-      "Mengapa Aplikasi Keuangan Umum Sering Ditinggalkan?"
+      "Mengapa Mencatat Keuangan Sering Terasa Membingungkan?"
     );
 
     // Features Section (Index 02)
     await expect(page.locator("#features-heading")).toContainText(
-      "Empat Instrumen Pengendali Arus Kas"
+      "Empat Mekanisme Pengatur Dompet & Arus Kas"
     );
 
-    // Architecture Section (Index 03)
-    await expect(page.locator("#architecture-heading")).toContainText(
-      "Arsitektur Backend, Indeks Database, dan Kode Produksi"
-    );
-    await expect(page.getByText("30 / 30 Tests Passing")).toBeVisible();
-    await expect(page.getByText("tsc --noEmit Clean")).toBeVisible();
-
-    // Mobile UI Screens Section (Index 04)
+    // Mobile UI Screens Section (Index 03)
     await expect(page.locator("#screens-heading")).toContainText(
-      "Antarmuka Mobile yang Ergonomis & Ringan"
+      "Tampilan Aplikasi Mobile yang Jelas & Terstruktur"
     );
   });
 
@@ -39,18 +32,18 @@ test.describe("Catetan Duit Showcase: E2E Smoke Suite", () => {
     await page.goto("/");
     const toggleBtn = page.getByRole("button", { name: "Toggle Language ID/EN" });
     await toggleBtn.click();
-    await expect(page.locator("#hero-heading")).toContainText("Log in Seconds.");
+    await expect(page.locator("#hero-heading")).toContainText("One Main Wallet.");
     await toggleBtn.click();
-    await expect(page.locator("#hero-heading")).toContainText("Catat Cepat.");
+    await expect(page.locator("#hero-heading")).toContainText("Satu Dompet Utama.");
   });
 
   test("opens and interacts with the Live App Sandbox Modal", async ({ page }) => {
     await page.goto("/");
-    await page.getByRole("button", { name: /App Sandbox/i }).first().click();
+    await page.getByRole("button", { name: /Coba App|App Sandbox/i }).first().click();
     const dialog = page.getByRole("dialog");
     await expect(dialog).toBeVisible();
-    await expect(dialog).toContainText("Catetan Duit: Interactive Live Sandbox");
-    await page.getByRole("button", { name: "Tutup Sandbox" }).click();
+    await expect(dialog).toContainText("Catetan Duit: Simulasi Langsung Aplikasi");
+    await page.getByRole("button", { name: "Tutup Simulasi" }).click();
     await expect(dialog).toBeHidden();
   });
 
